@@ -1,6 +1,7 @@
 package edu.yeditepe.acm431.taskmanager.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -86,6 +88,11 @@ fun TaskScreenContent(
                     onClick = {
                         // TODO Q2-1: Trim and validate taskTitle.
                         // If it is not blank, call onAddTask(...) and clear the field.
+                        val trimmedTitle = taskTitle.trim()
+                            if (trimmedTitle.isNotBlank()) {
+                                onAddTask(trimmedTitle)
+                                taskTitle = ""
+                            }
                     }
                 ) {
                     Text("Add")
@@ -97,10 +104,16 @@ fun TaskScreenContent(
             when {
                 uiState.isLoading -> {
                     // TODO Q5-1: Display a CircularProgressIndicator.
+                    CircularProgressIndicator()
                 }
 
                 uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
+
+                        Text(
+                            text = "No tasks yet.",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                 }
 
                 else -> {
@@ -108,6 +121,22 @@ fun TaskScreenContent(
                     // Reuse TaskItem for every row.
                     // TODO Q2-2: Pass a callback that calls
                     // onTaskCompletionChange(task.id, newCompletionValue).
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(
+                            items = uiState.tasks,
+                            key = { task -> task.id }
+                        ) { task ->
+                            TaskItem(
+                                task = task,
+                                onCompletionChanged = { newCompletionValue ->
+                                    onTaskCompletionChange(task.id, newCompletionValue)
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -146,3 +175,4 @@ fun TaskScreenPreview() {
         )
     }
 }
+

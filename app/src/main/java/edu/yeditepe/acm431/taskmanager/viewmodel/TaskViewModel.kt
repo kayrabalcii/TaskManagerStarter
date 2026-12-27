@@ -38,6 +38,9 @@ class TaskViewModel : ViewModel() {
     fun addTask(title: String) {
         // TODO Q3-3: Launch a coroutine in viewModelScope.
         // Call repository.addTask(title) inside that coroutine.
+        viewModelScope.launch {
+            repository.addTask(title)
+        }
     }
 
     /**
@@ -46,5 +49,8 @@ class TaskViewModel : ViewModel() {
     fun updateTaskCompletion(taskId: Int, isCompleted: Boolean) {
         // TODO Q3-4: Launch a coroutine in viewModelScope.
         // Call repository.updateTaskCompletion(taskId, isCompleted).
+        viewModelScope.launch {
+            repository.updateTaskCompletion(taskId, isCompleted)
+        }
     }
 }
